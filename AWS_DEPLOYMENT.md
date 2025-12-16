@@ -136,11 +136,11 @@ sudo yum update -y
 sudo yum install java-17-amazon-corretto-devel -y
 java -version  # 验证安装
 
-![2_4.png](2_4.png)
+![installJDK17.png](2_4.png)
 # 安装 Python 3.9
 sudo yum install python3 python3-pip -y
 python3 --version  # 验证安装
-![img.png](img.png)
+![installPython.png](installPython.png)
 # 安装 Git
 sudo yum install git -y
 ```

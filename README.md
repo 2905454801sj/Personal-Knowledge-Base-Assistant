@@ -127,3 +127,190 @@ app:
       model: qwen2.5:7b
       enabled: true
 ```
+
+---
+
+## API 接口测试样例
+
+> 以下示例使用 `localhost:8888`，部署到服务器后请替换为实际 IP 地址。
+
+### 1. 健康检查
+
+```bash
+curl http://localhost:8888/api/system/health
+```
+
+**响应示例：**
+```json
+{
+  "pythonService": "UP",
+  "ollamaService": "DOWN",
+  "status": "UP"
+}
+```
+
+### 2. 创建文档库
+
+```bash
+curl -X POST http://localhost:8888/api/libraries \
+  -H "Content-Type: application/json" \
+  -d '{"name": "技术文档库", "description": "存放技术相关文档"}'
+```
+
+**响应示例：**
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "name": "技术文档库",
+  "description": "存放技术相关文档",
+  "createdAt": "2025-12-16T08:00:00"
+}
+```
+
+### 3. 查看所有文档库
+
+```bash
+curl http://localhost:8888/api/libraries
+```
+
+### 4. 上传文档
+
+```bash
+curl -X POST http://localhost:8888/api/documents/upload \
+  -F "file=@/path/to/your-document.docx" \
+  -F "libraryId=550e8400-e29b-41d4-a716-446655440000"
+```
+
+**响应示例：**
+```json
+{
+  "success": true,
+  "document": {
+    "id": "doc-uuid-12345",
+    "filename": "your-document.docx",
+    "status": "UPLOADED"
+  }
+}
+```
+
+### 5. 处理文档（解析 + 向量化）
+
+```bash
+curl -X POST http://localhost:8888/api/documents/{documentId}/process
+```
+
+**响应示例：**
+```json
+{
+  "success": true,
+  "message": "Document processing started",
+  "documentId": "doc-uuid-12345"
+}
+```
+
+### 6. 查询文档状态
+
+```bash
+curl http://localhost:8888/api/documents/{documentId}
+```
+
+**响应示例：**
+```json
+{
+  "id": "doc-uuid-12345",
+  "filename": "your-document.docx",
+  "status": "COMPLETED",
+  "chunkCount": 42
+}
+```
+
+### 7. 查看所有文档
+
+```bash
+curl http://localhost:8888/api/documents
+```
+
+### 8. 智能问答查询
+
+```bash
+curl -X POST http://localhost:8888/api/documents/query \
+  -H "Content-Type: application/json" \
+  -d '{
+    "question": "文档中的主要内容是什么？",
+    "topK": 5,
+    "provider": "deepseek",
+    "temperature": 0.3,
+    "includeSources": true
+  }'
+```
+
+**请求参数说明：**
+
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `question` | String | ✅ | 用户问题 |
+| `topK` | Integer | ❌ | 检索返回数量，默认 8 |
+| `provider` | String | ❌ | LLM：`deepseek`/`gemini`/`ollama`/`openai` |
+| `temperature` | Double | ❌ | 温度 0.0-2.0，控制生成随机性 |
+| `libraryId` | String | ❌ | 指定文档库 |
+| `documentId` | String | ❌ | 指定单个文档 |
+| `includeSources` | Boolean | ❌ | 是否返回引用来源 |
+
+**响应示例：**
+```json
+{
+  "answer": "根据文档内容，主要包含以下几个方面...",
+  "sources": [
+    {
+      "documentId": "doc-uuid-12345",
+      "filename": "your-document.docx",
+      "content": "相关文本片段...",
+      "similarity": 0.85,
+      "chunkIndex": 3
+    }
+  ],
+  "model": "deepseek-chat",
+  "responseTimeMs": 1234
+}
+```
+
+### 9. 删除文档
+
+```bash
+curl -X DELETE http://localhost:8888/api/documents/{documentId}
+```
+
+### 10. 删除文档库
+
+```bash
+curl -X DELETE http://localhost:8888/api/libraries/{libraryId}
+```
+
+---
+
+## 项目结构
+
+```
+PersonalKnowledgeBaseAssistant/
+├── src/main/java/com/ai/knowledge/
+│   ├── KnowledgeBaseApplication.java
+│   ├── config/
+│   ├── controller/
+│   ├── model/
+│   └── service/
+├── python/
+│   ├── embedding_service.py
+│   └── requirements.txt
+├── AWS_DEPLOYMENT.md
+├── SETUP_GUIDE.md
+└── pom.xml
+```
+
+## 相关文档
+
+- [详细安装指南](SETUP_GUIDE.md)
+- [AWS 部署指南](AWS_DEPLOYMENT.md)
+
+## License
+
+MIT

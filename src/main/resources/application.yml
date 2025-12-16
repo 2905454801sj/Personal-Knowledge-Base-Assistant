@@ -26,7 +26,7 @@ app:
       # api-provider: jina, gemini, openai
       api-provider: jina
       api-url: https://api.jina.ai/v1/embeddings
-      api-key: jina_1db0b45bb1aa470e9bdb431ca77636c3k7opdS3kIKCYeAjP7u4bMp-dWmjW
+      api-key:
       api-model: jina-embeddings-v3
 
       # 本地模型配置 (当 mode=local 时生效)
@@ -54,7 +54,7 @@ app:
     
     # DeepSeek (recommended, cheap and powerful)
     deepseek:
-      api-key: ${DEEPSEEK_API_KEY:sk-949ff188af4c47378d0bd8933475ecb5 }
+      api-key: ${DEEPSEEK_API_KEY:? }
       api-url: https://api.deepseek.com/v1/chat/completions
       model: deepseek-chat
       enabled: true
