@@ -1,0 +1,65 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: ai-knowledge-base-assistant
+  servlet:
+    multipart:
+      max-file-size: 5GB
+      max-request-size: 5GB
+      enabled: true
+
+app:
+  upload:
+    directory: ${APP_UPLOAD_DIRECTORY:/data/uploads}
+  
+  python:
+    embedding-service-url: ${APP_PYTHON_EMBEDDING_SERVICE_URL:http://localhost:5000}
+    chroma-db-url: ${APP_PYTHON_CHROMA_DB_URL:http://localhost:8000}
+    embedding:
+      mode: ${EMBEDDING_MODE:local}
+      api-provider: ${EMBEDDING_API_PROVIDER:gemini}
+      api-url: ${EMBEDDING_API_URL:https://generativelanguage.googleapis.com/v1beta/models}
+      api-key: ${EMBEDDING_API_KEY:}
+      api-model: ${EMBEDDING_API_MODEL:gemini-embedding-001}
+      local-model: ${EMBEDDING_MODEL_NAME:BAAI/bge-m3}
+  
+  external:
+    python:
+      script-path: python/embedding_service.py
+      auto-start: false  # Disabled in production (separate container)
+    ollama:
+      auto-start: false
+    startup:
+      max-wait-seconds: 120
+      check-interval-ms: 3000
+  
+  llm:
+    default-provider: ${LLM_PROVIDER:openai}
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      api-url: https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent
+      model: gemini-1.5-flash
+      enabled: false
+    ollama:
+      api-url: ${OLLAMA_API_URL:http://localhost:11434/api/generate}
+      model: ${OLLAMA_MODEL:qwen2.5:7b}
+      enabled: false
+    openai:
+      api-key: ${DEEPSEEK_API_KEY:}
+      api-url: ${OPENAI_API_URL:https://api.deepseek.com/v1/chat/completions}
+      model: ${OPENAI_MODEL:deepseek-chat}
+      enabled: true
+  
+  rag:
+    chunk-size: ${RAG_CHUNK_SIZE:500}
+    chunk-overlap: ${RAG_CHUNK_OVERLAP:50}
+    top-k: ${RAG_TOP_K:5}
+
+logging:
+  level:
+    com.ai.knowledge: INFO
+    org.springframework.web: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

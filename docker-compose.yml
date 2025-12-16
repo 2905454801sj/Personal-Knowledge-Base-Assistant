@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  python-embedding:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    container_name: kb-python
+    ports:
+      - "5000:5000"
+    volumes:
+      - chroma_data:/app/chroma_db
+    environment:
+      - EMBEDDING_MODE=local
+      - EMBEDDING_MODEL_NAME=BAAI/bge-m3
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  java-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.java
+    container_name: kb-java
+    ports:
+      - "8888:8888"
+    volumes:
+      - upload_data:/data/uploads
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - APP_UPLOAD_DIRECTORY=/data/uploads
+      - APP_PYTHON_EMBEDDING-SERVICE-URL=http://python-embedding:5000
+    depends_on:
+      python-embedding:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  chroma_data:
+    driver: local
+  upload_data:
+    driver: local

@@ -1,0 +1,9 @@
+flask==3.0.0
+sentence-transformers>=2.3.0
+chromadb==0.4.22
+torch==2.1.2
+numpy==1.24.3
+transformers==4.36.2
+huggingface-hub==0.23.0
+onnxruntime==1.16.3
+modelscope==1.11.0

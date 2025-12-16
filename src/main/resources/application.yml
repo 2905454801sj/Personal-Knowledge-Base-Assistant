@@ -1,0 +1,85 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: ai-knowledge-base-assistant
+  servlet:
+    multipart:
+      max-file-size: 5GB
+      max-request-size: 5GB
+      enabled: true
+
+app:
+  upload:
+    directory: ${user.home}/ai-kb-uploads
+  
+  python:
+    embedding-service-url: http://localhost:5000
+    chroma-db-url: http://localhost:8000
+    embedding:
+      # ========== Embedding 配置 ==========
+      # mode: local (本地模型) 或 api (在线API)
+      mode: api
+
+      # API 配置 (当 mode=api 时生效)
+      # api-provider: jina, gemini, openai
+      api-provider: jina
+      api-url: https://api.jina.ai/v1/embeddings
+      api-key: jina_1db0b45bb1aa470e9bdb431ca77636c3k7opdS3kIKCYeAjP7u4bMp-dWmjW
+      api-model: jina-embeddings-v3
+
+      # 本地模型配置 (当 mode=local 时生效)
+      local-model: BAAI/bge-m3
+  
+  external:
+    python:
+      script-path: python/embedding_service.py
+      auto-start: true
+    ollama:
+      auto-start: true
+    startup:
+      max-wait-seconds: 60
+      check-interval-ms: 2000
+  
+  llm:
+    default-provider: deepseek  # ollama, gemini, openai, deepseek
+    
+    # Google Gemini
+    gemini:
+      api-key: ${GEMINI_API_KEY:your-gemini-api-key}
+      api-url: https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent
+      model: gemini-1.5-flash
+      enabled: true
+    
+    # DeepSeek (recommended, cheap and powerful)
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY:sk-949ff188af4c47378d0bd8933475ecb5 }
+      api-url: https://api.deepseek.com/v1/chat/completions
+      model: deepseek-chat
+      enabled: true
+    
+    # Local Ollama (requires Ollama installed locally)
+    ollama:
+      api-url: http://localhost:11434/api/generate
+      model: qwen2.5:7b
+      enabled: true
+    
+    # OpenAI compatible API (for OpenAI, Azure, etc.)
+    openai:
+      api-key: ${OPENAI_API_KEY:your-openai-api-key}
+      api-url: https://api.openai.com/v1/chat/completions
+      model: gpt-3.5-turbo
+      enabled: false
+  
+  rag:
+    chunk-size: 500
+    chunk-overlap: 50
+    top-k: 5
+
+logging:
+  level:
+    com.ai.knowledge: DEBUG
+    org.springframework.web: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
